@@ -1,0 +1,694 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#030712">
+<title>GUNLET NOVA</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;height:100vh;height:100dvh;overflow:hidden;
+ display:flex;flex-direction:column;
+ background:#030712;color:#e0faff;
+ font-family:Arial,sans-serif;
+ background-image:
+ linear-gradient(rgba(0,210,255,.035) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(0,210,255,.035) 1px,transparent 1px);
+ background-size:25px 25px;
+}
+header{text-align:center;padding:12px 5px 5px}
+header h1{
+ margin:0;font-size:25px;letter-spacing:5px;
+ color:white;text-shadow:0 0 15px var(--core)
+}
+header h1 span{color:var(--core)}
+header p{margin:5px;color:#38bdf8;font-size:10px;letter-spacing:2px}
+.system{text-align:center;font-size:10px;color:#22c55e;letter-spacing:2px;margin:5px}
+#orbWrap{display:flex;justify-content:center;padding:12px}
+#orb{
+ width:145px;height:145px;border-radius:50%;
+ position:relative;display:flex;align-items:center;
+ justify-content:center;overflow:hidden;cursor:pointer;
+ background:radial-gradient(circle,#123c62,#07152d 65%,#020617);
+ border:2px solid var(--core);
+ box-shadow:0 0 25px var(--core),inset 0 0 30px var(--core);
+}
+.core-ring{
+ position:absolute;width:95px;height:95px;
+ border:2px solid var(--core);border-radius:50%;
+ box-shadow:0 0 15px var(--core);
+ animation:rotate 5s linear infinite;
+}
+.ring-two{
+ width:125px;height:125px;
+ border:2px dashed var(--secondary);
+ animation:rotate 9s linear infinite reverse;
+}
+.core-center{
+ width:42px;height:42px;border-radius:50%;
+ background:radial-gradient(circle,white,var(--core) 35%,#075985);
+ box-shadow:0 0 20px var(--core),0 0 50px var(--core);
+ animation:pulse 2s infinite;
+}
+.core-label{
+ position:absolute;bottom:16px;font-size:10px;
+ letter-spacing:4px;color:#a5f3fc;
+}
+#orb.listening{border-color:#22c55e;box-shadow:0 0 40px #22c55e}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.3);opacity:.7}}
+
+#status{
+ text-align:center;color:var(--core);
+ font-size:12px;margin:5px;min-height:18px;letter-spacing:1px
+}
+#controls{
+ display:flex;justify-content:center;flex-wrap:wrap;
+ gap:7px;padding:8px
+}
+button{
+ border:1px solid var(--core);background:#071b30;
+ color:var(--core);border-radius:8px;
+ padding:11px 12px;font-weight:bold;cursor:pointer
+}
+button:active{transform:scale(.96)}
+button.active{background:#064e3b;color:#86efac;border-color:#22c55e}
+#chat{
+ flex:1;min-height:0;overflow-y:auto;padding:12px;
+ display:flex;flex-direction:column;gap:10px;
+ background:rgba(2,6,23,.92);border-top:1px solid #164e63
+}
+.msg{
+ max-width:85%;padding:12px;border-radius:10px;
+ line-height:1.5;white-space:pre-wrap;
+ overflow-wrap:anywhere;font-size:14px
+}
+.user{align-self:flex-end;background:#172554;border:1px solid #6366f1}
+.bot{align-self:flex-start;background:#0c1c32;border:1px solid #164e63;color:#b9f3ff}
+#inputRow{
+ display:flex;gap:8px;padding:12px;
+ background:#030712;border-top:1px solid #164e63
+}
+#input{
+ flex:1;min-width:0;padding:13px;
+ background:#071426;border:1px solid var(--core);
+ border-radius:8px;color:white;outline:none;font-size:16px
+}
+#send{background:#075985;color:white}
+small{text-align:center;color:#3986a5;padding:5px;font-size:9px;letter-spacing:1px}
+
+/* SETTINGS PANEL */
+#settingsPanel{
+ display:none;position:fixed;inset:0;z-index:20;
+ background:rgba(1,5,15,.96);
+ align-items:center;justify-content:center;padding:18px
+}
+.settingsBox{
+ width:100%;max-width:370px;max-height:90vh;overflow-y:auto;
+ background:#09182c;border:1px solid var(--core);
+ border-radius:14px;padding:22px;
+ box-shadow:0 0 35px rgba(0,200,255,.2)
+}
+.settingsBox h2{
+ color:var(--core);letter-spacing:3px;
+ margin-top:0;text-align:center
+}
+.settingsBox label{
+ display:block;color:#8bdcf5;
+ font-size:12px;letter-spacing:2px;margin-top:18px
+}
+.settingsBox input,.settingsBox select{
+ width:100%;padding:13px;margin-top:8px;
+ background:#030c1c;color:white;
+ border:1px solid #164e63;border-radius:7px;font-size:15px
+}
+.colorGrid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:8px;margin-top:10px
+}
+.colorChoice{
+ padding:12px 5px;font-size:11px;
+ border:1px solid #345;border-radius:7px
+}
+.colorChoice.selected{border:2px solid white;box-shadow:0 0 12px var(--core)}
+.settingsActions{display:flex;gap:8px;margin-top:22px}
+.settingsActions button{flex:1}
+#saveSettings{background:#075985;color:white}
+#closeSettings{background:#263449;color:white}
+
+#cameraPanel{
+ display:none;position:fixed;inset:0;z-index:10;
+ background:#030712;align-items:center;
+ justify-content:center;flex-direction:column;gap:15px;padding:15px
+}
+#cameraVideo{
+ width:100%;max-height:75vh;background:black;
+ border:1px solid var(--core);border-radius:10px
+}
+#closeCamera{background:#7f1d1d;color:white}
+
+@media(max-height:700px){
+ #orb{width:105px;height:105px}
+ #orbWrap{padding:5px}
+ .core-ring{width:70px;height:70px}
+ .ring-two{width:90px;height:90px}
+ .core-center{width:32px;height:32px}
+ .core-label{bottom:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>GUNLET <span>NOVA</span></h1>
+ <p>ARTIFICIAL INTELLIGENCE // SYSTEM ONLINE</p>
+</header>
+
+<div class="system">● SYSTEM READY</div>
+
+<div id="orbWrap">
+ <div id="orb">
+  <div class="core-ring"></div>
+  <div class="core-ring ring-two"></div>
+  <div class="core-center"></div>
+  <span class="core-label">NOVA</span>
+ </div>
+</div>
+
+<div id="status">TAP CORE TO ACTIVATE VOICE</div>
+
+<div id="controls">
+ <button id="handsBtn">VOICE: OFF</button>
+ <button id="flashBtn">TORCH: OFF</button>
+ <button id="micBtn">MIC ACCESS</button>
+ <button id="cameraBtn">CAMERA</button>
+ <button id="settingsBtn">⚙ SETTINGS</button>
+</div>
+
+<div id="chat"></div>
+
+<div id="inputRow">
+ <input id="input" placeholder="Enter command..." autocomplete="off">
+ <button id="send">SEND</button>
+</div>
+
+<small>GUNLET NOVA // VERSION 2.1 // AI INTERFACE</small>
+
+<!-- SETTINGS -->
+<div id="settingsPanel">
+ <div class="settingsBox">
+  <h2>⚙ NOVA SETTINGS</h2>
+
+  <label>USER NAME</label>
+  <input id="nameSetting" maxlength="25" placeholder="Enter your name">
+
+  <label>AI CORE COLOUR</label>
+  <div class="colorGrid">
+   <button class="colorChoice" data-color="#00d9ff">CYAN</button>
+   <button class="colorChoice" data-color="#a855f7">PURPLE</button>
+   <button class="colorChoice" data-color="#22c55e">GREEN</button>
+   <button class="colorChoice" data-color="#ef4444">RED</button>
+   <button class="colorChoice" data-color="#facc15">GOLD</button>
+   <button class="colorChoice" data-color="#ffffff">WHITE</button>
+  </div>
+
+  <div class="settingsActions">
+   <button id="saveSettings">SAVE</button>
+   <button id="closeSettings">CLOSE</button>
+  </div>
+ </div>
+</div>
+
+<!-- CAMERA -->
+<div id="cameraPanel">
+ <div class="system">CAMERA SYSTEM ACTIVE</div>
+ <video id="cameraVideo" autoplay playsinline></video>
+ <button id="closeCamera">CLOSE CAMERA</button>
+</div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+let userName=localStorage.getItem("novaName")||"Uya";
+let coreColor=localStorage.getItem("novaColor")||"#00d9ff";
+let handsFree=false;
+let flashOn=false;
+let recognition=null;
+let audioStream=null;
+let cameraStream=null;
+let listening=false;
+let speaking=false;
+let aiBusy=false;
+let restartTimer=null;
+
+const chat=$("chat");
+const orb=$("orb");
+const statusEl=$("status");
+const input=$("input");
+const cameraPanel=$("cameraPanel");
+const cameraVideo=$("cameraVideo");
+
+function setStatus(t){statusEl.textContent=t;}
+
+function addMsg(text,who){
+ const d=document.createElement("div");
+ d.className="msg "+who;
+ d.textContent=String(text).replace(/\*\*/g,"");
+ chat.appendChild(d);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+// APPLY COLOUR
+function applyColor(color){
+ coreColor=color;
+ document.documentElement.style.setProperty("--core",color);
+ document.documentElement.style.setProperty(
+  "--secondary",color==="#00d9ff"?"#a855f7":color
+ );
+
+ document.querySelectorAll(".colorChoice").forEach(btn=>{
+  btn.classList.toggle("selected",btn.dataset.color===color);
+ });
+}
+
+// SETTINGS
+$("settingsBtn").onclick=()=>{
+ $("nameSetting").value=userName;
+ $("settingsPanel").style.display="flex";
+};
+
+$("closeSettings").onclick=()=>{
+ $("settingsPanel").style.display="none";
+};
+
+document.querySelectorAll(".colorChoice").forEach(btn=>{
+ btn.onclick=()=>applyColor(btn.dataset.color);
+});
+
+$("saveSettings").onclick=()=>{
+ const newName=$("nameSetting").value.trim();
+
+ if(newName){
+  userName=newName.slice(0,25);
+  localStorage.setItem("novaName",userName);
+ }
+
+ localStorage.setItem("novaColor",coreColor);
+
+ addMsg("Settings saved. Welcome, "+userName+".","bot");
+ $("settingsPanel").style.display="none";
+ setStatus("SETTINGS UPDATED");
+};
+
+applyColor(coreColor);
+
+// SPEECH
+function speak(text){
+ if(!window.speechSynthesis)return;
+
+ speechSynthesis.cancel();
+ speaking=true;
+
+ const u=new SpeechSynthesisUtterance(text);
+ u.rate=1;
+
+ u.onend=()=>{
+  speaking=false;
+  scheduleListening();
+ };
+ u.onerror=()=>{
+  speaking=false;
+  scheduleListening();
+ };
+
+ speechSynthesis.speak(u);
+}
+
+// MICROPHONE
+async function askMic(){
+ if(audioStream&&audioStream.getAudioTracks().some(t=>t.readyState==="live")){
+  setStatus("MICROPHONE READY");
+  return true;
+ }
+
+ if(!navigator.mediaDevices?.getUserMedia){
+  addMsg("Microphone requires HTTPS and a supported browser.","bot");
+  return false;
+ }
+
+ try{
+  setStatus("REQUESTING MICROPHONE...");
+  audioStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  setStatus("MICROPHONE CONNECTED");
+  addMsg("Microphone connected.","bot");
+  return true;
+ }catch(e){
+  setStatus("MICROPHONE ACCESS DENIED");
+  addMsg("Allow microphone permission in browser settings.","bot");
+  return false;
+ }
+}
+
+// VOICE RECOGNITION
+function scheduleListening(){
+ clearTimeout(restartTimer);
+ if(!handsFree||speaking||listening)return;
+
+ restartTimer=setTimeout(()=>{
+  if(handsFree&&!speaking&&!listening)startListening();
+ },800);
+}
+
+function startListening(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!SR){
+  addMsg("Voice recognition is not supported in this browser.","bot");
+  return;
+ }
+ if(listening)return;
+
+ try{
+  const r=new SR();
+  recognition=r;
+  r.lang="en-ZA";
+  r.continuous=false;
+  r.interimResults=false;
+
+  r.onstart=()=>{
+   listening=true;
+   orb.classList.add("listening");
+   setStatus("LISTENING FOR COMMAND...");
+  };
+
+  r.onresult=e=>{
+   const heard=e.results[0][0].transcript.trim();
+   if(heard){
+    addMsg(heard,"user");
+    handleCommand(heard);
+   }
+  };
+
+  r.onerror=e=>setStatus("VOICE ERROR: "+e.error);
+
+  r.onend=()=>{
+   listening=false;
+   orb.classList.remove("listening");
+   if(handsFree)scheduleListening();
+   else setStatus("TAP CORE TO SPEAK");
+  };
+
+  r.start();
+ }catch(e){
+  listening=false;
+  setStatus("VOICE SYSTEM ERROR");
+ }
+}
+
+async function toggleHandsFree(){
+ if(handsFree){
+  handsFree=false;
+  clearTimeout(restartTimer);
+  if(recognition)try{recognition.stop()}catch(e){}
+  $("handsBtn").textContent="VOICE: OFF";
+  $("handsBtn").classList.remove("active");
+  setStatus("VOICE SYSTEM OFF");
+  return;
+ }
+
+ if(!await askMic())return;
+
+ handsFree=true;
+ $("handsBtn").textContent="VOICE: ON";
+ $("handsBtn").classList.add("active");
+ addMsg("Voice system activated.","bot");
+ speak("Voice system activated");
+}
+
+async function orbTap(){
+ if(!await askMic())return;
+ handsFree=false;
+ $("handsBtn").textContent="VOICE: OFF";
+ $("handsBtn").classList.remove("active");
+ startListening();
+}
+
+// CAMERA
+async function getCamera(){
+ if(cameraStream&&cameraStream.getVideoTracks().some(t=>t.readyState==="live")){
+  return cameraStream;
+ }
+
+ if(!navigator.mediaDevices?.getUserMedia){
+  throw new Error("Camera unsupported");
+ }
+
+ cameraStream=await navigator.mediaDevices.getUserMedia({
+  video:{facingMode:{ideal:"environment"}},audio:false
+ });
+ return cameraStream;
+}
+
+async function stopCamera(){
+ if(cameraStream){
+  cameraStream.getTracks().forEach(t=>t.stop());
+  cameraStream=null;
+ }
+ cameraVideo.srcObject=null;
+}
+
+async function openCamera(){
+ try{
+  if(flashOn)await toggleFlash();
+  await getCamera();
+  cameraVideo.srcObject=cameraStream;
+  cameraPanel.style.display="flex";
+  await cameraVideo.play();
+  setStatus("CAMERA ACTIVE");
+ }catch(e){
+  addMsg("Camera unavailable. Check camera permission and HTTPS.","bot");
+ }
+}
+
+async function closeCamera(){
+ cameraPanel.style.display="none";
+ if(!flashOn)await stopCamera();
+ else cameraVideo.srcObject=null;
+ setStatus("CAMERA CLOSED");
+}
+
+// TORCH
+async function toggleFlash(){
+ if(flashOn){
+  try{
+   const track=cameraStream?.getVideoTracks()[0];
+   if(track)await track.applyConstraints({advanced:[{torch:false}]});
+  }catch(e){}
+
+  flashOn=false;
+  $("flashBtn").textContent="TORCH: OFF";
+  $("flashBtn").classList.remove("active");
+
+  if(cameraPanel.style.display!=="flex")await stopCamera();
+
+  addMsg("Torch OFF.","bot");
+  return;
+ }
+
+ try{
+  await getCamera();
+  const track=cameraStream.getVideoTracks()[0];
+  if(!track.getCapabilities().torch){
+   if(cameraPanel.style.display!=="flex")await stopCamera();
+   addMsg("Torch is not supported by this device/browser.","bot");
+   return;
+  }
+
+  await track.applyConstraints({advanced:[{torch:true}]});
+  flashOn=true;
+  $("flashBtn").textContent="TORCH: ON";
+  $("flashBtn").classList.add("active");
+  addMsg("Torch ON.","bot");
+
+ }catch(e){
+  if(cameraPanel.style.display!=="flex")await stopCamera();
+  addMsg("Could not activate torch. Check camera permissions.","bot");
+ }
+}
+
+// COMMANDS AND AI
+async function handleCommand(raw){
+ const cmd=raw.toLowerCase().trim();
+
+ const nameMatch=raw.match(/call me\s+(.+)/i);
+ if(nameMatch){
+  userName=nameMatch[1].trim().slice(0,25);
+  localStorage.setItem("novaName",userName);
+  const reply="I will call you "+userName;
+  addMsg(reply,"bot");
+  speak(reply);
+  return;
+ }
+
+ if(cmd.includes("torch on")||cmd.includes("flash on")){
+  if(!flashOn)await toggleFlash();
+  return;
+ }
+
+ if(cmd.includes("torch off")||cmd.includes("flash off")){
+  if(flashOn)await toggleFlash();
+  return;
+ }
+
+ if(cmd.includes("open camera")||cmd==="camera"){
+  await openCamera();
+  return;
+ }
+
+ if(cmd.includes("open settings")||cmd==="settings"){
+  $("settingsBtn").click();
+  return;
+ }
+
+ if(cmd.includes("make it red")){
+  applyColor("#ef4444");
+  localStorage.setItem("novaColor",coreColor);
+  addMsg("Core changed to red.","bot");
+  return;
+ }
+
+ if(cmd.includes("make it blue")){
+  applyColor("#00d9ff");
+  localStorage.setItem("novaColor",coreColor);
+  addMsg("Core changed to blue.","bot");
+  return;
+ }
+
+ if(cmd.includes("make it purple")){
+  applyColor("#a855f7");
+  localStorage.setItem("novaColor",coreColor);
+  addMsg("Core changed to purple.","bot");
+  return;
+ }
+
+ if(cmd.includes("open whatsapp")){
+  window.open("https://wa.me/","_blank");
+  addMsg("Opening WhatsApp.","bot");
+  return;
+ }
+
+ if(cmd.includes("open tiktok")){
+  window.open("https://www.tiktok.com/","_blank");
+  addMsg("Opening TikTok.","bot");
+  return;
+ }
+
+ if(cmd.includes("gunlet on")){
+  const reply="System activated. What do you need, "+userName+"?";
+  addMsg(reply,"bot");
+  speak(reply);
+  return;
+ }
+
+ if(!navigator.onLine){
+  addMsg("You are offline. Connect to the internet for AI responses.","bot");
+  return;
+ }
+
+ if(aiBusy){
+  addMsg("Please wait. I'm processing your previous request.","bot");
+  return;
+ }
+
+ aiBusy=true;
+ const thinking=document.createElement("div");
+ thinking.className="msg bot";
+ thinking.textContent="PROCESSING...";
+ chat.appendChild(thinking);
+ chat.scrollTop=chat.scrollHeight;
+
+ try{
+  const prompt=
+   "You are GUNLET NOVA, a futuristic helpful AI assistant. "+
+   "The user's name is "+userName+
+   ". Answer clearly and concisely: "+raw;
+
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),20000);
+
+  let response;
+  try{
+   response=await fetch(
+    "https://text.pollinations.ai/"+encodeURIComponent(prompt),
+    {signal:controller.signal}
+   );
+  }finally{
+   clearTimeout(timer);
+  }
+
+  if(!response.ok)throw new Error("AI unavailable");
+
+  const answer=(await response.text()).replace(/\*\*/g,"").trim().slice(0,1200);
+  thinking.remove();
+
+  if(answer){
+   addMsg(answer,"bot");
+   speak(answer.slice(0,250));
+  }else{
+   addMsg("No response received. Try again.","bot");
+  }
+
+ }catch(e){
+  thinking.remove();
+  addMsg(
+   e.name==="AbortError"?"AI response timed out. Try again.":"AI connection failed. Check your internet.",
+   "bot"
+  );
+ }finally{
+  aiBusy=false;
+ }
+}
+
+// BUTTONS
+$("send").onclick=()=>{
+ const value=input.value.trim();
+ if(!value)return;
+ input.value="";
+ addMsg(value,"user");
+ handleCommand(value);
+};
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")$("send").click();
+});
+
+orb.onclick=orbTap;
+$("handsBtn").onclick=toggleHandsFree;
+$("flashBtn").onclick=toggleFlash;
+$("micBtn").onclick=askMic;
+$("cameraBtn").onclick=openCamera;
+$("closeCamera").onclick=closeCamera;
+
+// STARTUP
+addMsg(
+ "GUNLET NOVA INITIALIZED. Hello "+userName+
+ ". Systems ready. How can I assist you?",
+ "bot"
+);
+
+// CLEANUP
+window.addEventListener("pagehide",()=>{
+ clearTimeout(restartTimer);
+ if(recognition)try{recognition.stop()}catch(e){}
+ if(audioStream)audioStream.getTracks().forEach(t=>t.stop());
+ if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+});
+</script>
+</body>
+</html>
